@@ -50,6 +50,9 @@ export async function capture(dir, { scenes, workers = 4, skipLint = false, upda
           await page.evaluate(async (t) => {
             await window.renderFrame(t);
             await Promise.all([...document.images].filter((im) => !im.complete).map((im) => im.decode().catch(() => {})));
+            // Let two frames paint before the screenshot. Without this Chrome can be caught before a layer has
+            // rasterised, and a word, the cursor or an image is missing from one frame: visible flicker.
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
           }, i / meta.fps);
           await page.screenshot({ path: join(out, frameName(i)), omitBackground: meta.transparent });
           if (++done % 150 === 0) process.stdout.write(`  ${done}/${list.length} frames\n`);

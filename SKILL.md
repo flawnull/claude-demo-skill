@@ -18,6 +18,8 @@ Judges score what they can see in under a minute, and the video can only show wh
 2. **Every criterion has visible evidence**: a screen, a log line, a report or a file a judge finds in under a minute. Hidden quality scores as missing. (A project had 449 tests and ran about 10 checks per read, but its log said only "all checks passed", and a judge marked testing as weak.)
 3. **Every capability the brief names is used and shown.** If it says "use a model to learn, check and repair", all three must be on screen.
 4. **Evaluation results are committed**, not git-ignored. Every number in the film points to a file.
+5. **The parts you will film behave.** Drag every control the film will use. (A week slider jumped between two rows while dragged, because status badges changed width and the text under it changed length. Fixed in the product: its own full-width row, fixed-width badges, the text box sized to the longest case.)
+6. **Nothing temporary or narrow on screen.** Leave out a temporary domain, and a competition's name unless the form asks for it; the film outlives both.
 If any fail and there is time, tell the user what to fix in the product before filming. That buys more points than any edit.
 
 ## 1. The brief
@@ -110,6 +112,14 @@ This copies `template/` (index.html, film.js) and the engine into `<dir>`. Put t
 
 **Calm style.** For launch films that should feel trustworthy: a warm paper background, ink type, one accent, music-led, few sounds. Set `style: "calm"` in `film.js`. Lines arrive whole with `Motion.reveal(el, t, start)` (a gentle rise and fade); per-word `kinetic` is optional there, at most for one hero line, because a pop on every word gets tiring fast. Pair each idea with a generated line drawing (inline SVG: ink outlines, the accent stroke last), drawn on with `Motion.draw(el, t, t0, dur)`, then cut to the real product doing it. A drawing explains; the footage proves.
 
+**Moments that worked in a calm film** (a 94 s pitch film for judges and investors):
+- **Logo drawn by a pen:** pen strokes in an SVG `<mask>` reveal the real logo path, so the letterforms stay exact. Each stroke's time share is its share of the total length, eased only in the first and last 18%: one steady hand, about 1.7 s. A slow per-stroke ease looked sluggish.
+- **Reading wipe:** a subtitle revealed left to right behind a soft mask edge (`mask-image: linear-gradient(90deg, #000 x%, transparent x+22%)`) at reading pace. Give the element `width: fit-content`, or the wipe crosses empty stage and looks instant.
+- **Letters as streams:** each letter of the tagline starts in one of three lanes (above, on, below the line), 22 to 62 px to the left, and they merge left to right. Larger offsets jumble the mid frames.
+- **A pen underline** under the one word that carries the opening line, in the accent, drawn by the same hand as the logo.
+- **A quiet background motif:** a faint version of the product idea (three particle streams merging) drifting in the lower third, strong in the open text scenes, nearly gone behind UI. At the close it gathers into the logo, then slows to a stop (ease the motif's own time, not its opacity) before the picture fades.
+- **The ending is felt, not cut:** let the music's own tail finish, then fade the picture a second later. Opening and ending are what the viewer remembers; spend the most time there.
+
 **Glass, only clear.** Frosted blur glass is the AI look. When a scene calls for glass, use `Motion.glass(el)`: clear liquid glass with no blur, where what's underneath bends at the edges (SVG displacement map as the backdrop-filter, saturate(180%), 5% white tint, 1 px top highlight). Put busy detail underneath (text, a grid, a chart) and slide the glass over it so the bending moves. Never put `filter`, `opacity` or `clip-path` on the glass's parent; QA reports it.
 
 **Design.**
@@ -127,6 +137,9 @@ This copies `template/` (index.html, film.js) and the engine into `<dir>`. Put t
 - **Sample data must look real:** realistic names, uneven distributions and varied dates, run in memory. No test fixtures on screen.
 - **Label it honestly:** when demo mode puts invented statuses on real names, show "Sample data" on those scenes. A lab or test number gets a dated footnote ("Lab evaluation on 8 portals, 21 Nov 2026").
 - **Privacy:** no home paths, usernames, real tokens or customer data. Run CLIs from `/tmp/<name>`.
+- **The site's own animations, frame by frame:** an animation that steps by its `requestAnimationFrame` timestamp with a capped dt runs about 3 times too fast when every screenshot takes longer than a frame. Install `page.clock`, wrap `requestAnimationFrame` in an init script so it passes a virtual timestamp (`window.__vt`), and advance that by exactly 1000/fps per frame (times a speed, 0.8 reads calmer) with `page.clock.runFor` alongside.
+- **Capture at 3x pixel density** when the film pushes in on the UI or renders at 4K; 1x text turns soft at a 2x push.
+- **Real photos in a different visual style break the mood.** Three stock-style photos in a calm, light film were cut on review; draw the idea instead (a particle stream in the product's colours).
 
 ## 4. Voice (free, local)
 
@@ -149,7 +162,7 @@ node $D/scripts/voice.mjs <dir> lines.json [--voice Ono_Anna|Ryan|Aiden|Eric|clo
   - `{ start, duration }` cuts a piece out of a long sound. `word: true` marks a sound timed to a word, which the beat check skips. `cue: false` marks a sound whose start is not a motion moment, such as a riser.
   - Grow the library with `sfx-fetch.mjs "<search>"` (Openverse CC0; it refuses anonymous requests after its rate limit) or with `sfx-import.mjs <folder> --license CC0 --source <url>`. Unpack downloads in their own folder first.
 - **Voice on top:** music and the whole SFX bus duck under the voice (sidechain), so the voice is always the loudest layer.
-- **Music:** a CC0 track from OpenGameArt, Freesound or Openverse at about 0.16 volume. The mood is confident and driving, like a product you'd invest in: a steady 4/4 pulse, minimal electronic or cinematic tech, minor or neutral key, 110 to 128 BPM. Never cheerful ukulele, whistling, bouncy major-key pop or chiptune (it reads as "YouTube kids"). Since you can't listen, build a short audition reel of 3 or 4 candidates (12 s each, at -16 LUFS) and let the user pick. Say that a track was chosen by BPM and energy, not by listening.
+- **Music:** a CC0 track from OpenGameArt, Freesound or Openverse at about 0.16 volume, or a licensed track the user supplies (Pixabay Content License and the like): keep that file out of git and name the licence in the README. With a music-led film, cut the track on its own bar lines (find the grid, crossfade 0.12 s at each splice) so its drop lands on the reveal. The mood is confident and driving, like a product you'd invest in: a steady 4/4 pulse, minimal electronic or cinematic tech, minor or neutral key, 110 to 128 BPM. Never cheerful ukulele, whistling, bouncy major-key pop or chiptune (it reads as "YouTube kids"). Since you can't listen, build a short audition reel of 3 or 4 candidates (12 s each, at -16 LUFS) and let the user pick. Say that a track was chosen by BPM and energy, not by listening.
 
 ## 6. Render, check, critique, repeat
 
@@ -158,7 +171,8 @@ node $D/scripts/film.mjs <dir>                 # lint, capture, beat check, crit
 node $D/scripts/film.mjs <dir> --scene a,b     # re-render only the failing scenes
 ```
 
-- **Capture:** headless Chromium paints `renderFrame(i/fps)` for each frame and saves PNGs, with 4 workers.
+- **Capture:** headless Chromium paints `renderFrame(i/fps)` for each frame, waits for two painted frames, and saves PNGs, with 4 workers. Keep the wait: without it a word or the cursor can be missing from one frame. Avoid `will-change` in films too.
+- **Flicker check** (`flicker.mjs`): reports lone single-frame dropouts (something vanishes for one frame while the frames around it are still) in `build/flicker.md`. Runs of hits are fast motion, not flicker, and are skipped; check frame-to-frame motion before "fixing" them. `node $D/scripts/flicker.mjs --video file.mp4` checks any finished video.
 - **Beat check:** reports `off-beat: N ms` for every cut, beat-locked sound and hit. The target is 0 ms.
 - **Critic:** measures changed pixels between frames and scores each scene out of 10.
   - Motion: share of live frames (5 points), minus dead runs longer than 0.5 s.
@@ -182,9 +196,11 @@ node $D/scripts/film.mjs <dir> --scene a,b     # re-render only the failing scen
 ## 7. Before handing over
 
 1. Watch it: a contact sheet of the final MP4 (`fps=1/1.3,tile=5x4`), plus single frames at every transition.
-2. Loudness: `ebur128` should read about -16 LUFS with peaks at or below -1.5 dBFS (stitch normalises).
-3. Transcribe the MP4 with `tools/words` and compare it to the script.
-4. Duration is within the real limit.
+2. Loudness: `ebur128` should read about -16 LUFS with peaks at or below -1.5 dBFS (stitch normalises). For YouTube, -14 LUFS is its playback level, so it won't turn the film down.
+3. Flicker: `flicker.mjs` reports 0 dropouts.
+4. For YouTube, upload 4K (3840x2160, 60 fps, about 33 Mbit/s): a 4K upload gets YouTube's better codec and bitrate at every playback size. Render at 2x device scale with a whisper of temporal noise (`noise=alls=2:allf=t`) so soft gradients don't band. Give the user a 1440p copy for sharing.
+5. Transcribe the MP4 with `tools/words` and compare it to the script.
+6. Duration is within the real limit.
 
 Hand over: the MP4 path, its length, the critic table (score per scene), `off-beat: N ms`, the QA result (problems found and fixed), the frames checked (`transitions.png`), and the one thing worth a look. Offer one revision round.
 
@@ -207,7 +223,7 @@ Off by default: most product films don't need it. Only when the user asks for 3D
 | --- | --- |
 | `engine/motion.js` | springs, easing, beat grid, timeline, kinetic type, captions |
 | `template/` | starter film (index.html, film.js) |
-| `scripts/new, capture, beats, critic, qa, stitch, film, lint, voice, faces` | the pipeline |
+| `scripts/new, capture, flicker, beats, critic, qa, stitch, film, lint, voice, faces` | the pipeline |
 | `scripts/name-check` | is an invented product name already a real product? |
 | `scripts/sfx-index, sfx-import, sfx-fetch` | the sound library |
 | `lib/` | pure logic behind the scripts (tested) |
