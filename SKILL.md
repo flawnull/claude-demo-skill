@@ -197,7 +197,7 @@ node $D/scripts/film.mjs <dir> --scene a,b     # re-render only the failing scen
 
 1. Watch it: a contact sheet of the final MP4 (`fps=1/1.3,tile=5x4`), plus single frames at every transition.
 2. Loudness: `ebur128` should read about -16 LUFS with peaks at or below -1.5 dBFS (stitch normalises). For YouTube, -14 LUFS is its playback level, so it won't turn the film down.
-3. Flicker: `flicker.mjs` reports 0 dropouts.
+3. Flicker: `flicker.mjs` reports 0 dropouts, or every flagged frame has been looked at next to its neighbours and is harmless. A slow counter changing one digit (40% to 41%) or thin moving particles can show as a lone hit; a real dropout is a word, the cursor or a shot missing for one frame.
 4. For YouTube, upload 4K (3840x2160, 60 fps, about 33 Mbit/s): a 4K upload gets YouTube's better codec and bitrate at every playback size. Render at 2x device scale with a whisper of temporal noise (`noise=alls=2:allf=t`) so soft gradients don't band. Give the user a 1440p copy for sharing.
 5. Transcribe the MP4 with `tools/words` and compare it to the script.
 6. Duration is within the real limit.
